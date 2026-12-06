@@ -12,6 +12,7 @@ html,body{background:#000000;}
 #date   {color:#ffffff; font-size:4vw;}
 #time   {color:#0066FF; font-size:35vw;}
 #weather{color:#a8e6a3; font-size:8vw;}
+#wicon  {font-size:16vw;}   /* ← 天气图标：单独放大，想更大改这个数 */
 /* ==================================== */
   html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;
     font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;
@@ -21,17 +22,25 @@ html,body{background:#000000;}
   #date   {top:10%}
   #time   {top:14%;font-weight:700;letter-spacing:.02em}
   #weather{top:56%;line-height:1.45}
-  #wicon{display:block;font-size:1em}
+  /* 图标与温度并排，图标不再被 .85em 压小 */
+  #wmain{display:block;white-space:nowrap}
+  #wicon{display:inline-block;line-height:1;vertical-align:middle;margin-right:.25em}
+  #wtemp{display:inline-block;vertical-align:middle}
   #wdesc{display:block;font-size:.85em;margin-top:.25em}
   #wextra{display:block;font-size:.6em;margin-top:.3em;opacity:.75}
   .err{color:#f66}
+  /* 横屏（iPad 旋转后）再放大一档 */
+  @media(orientation:landscape){
+    #wicon{font-size:11vw}
+    #weather{font-size:6vw}
+  }
 </style>
 </head>
 <body>
 <div class="row" id="date">加载中…</div>
 <div class="row" id="time">00:00</div>
 <div class="row" id="weather">
-  <span id="wicon">--</span>
+  <span id="wmain"><span id="wicon">--</span><span id="wtemp">--°</span></span>
   <span id="wdesc">获取天气中…</span>
   <span id="wextra"></span>
 </div>
@@ -55,7 +64,7 @@ html,body{background:#000000;}
     if(c===2){ return ['多云','⛅']; }
     if(c===3){ return ['阴','☁']; }
     if(c===45||c===48){ return ['雾','🌫']; }
-    if(c>=51&&c<=57){ return ['毛毛雨','🌦']; }
+    if(c>=51&&c<=57){ return ['毛毛雨','🌧']; }
     if(c===61||c===80){ return ['小雨','🌧']; }
     if(c===63||c===81){ return ['中雨','🌧']; }
     if(c===65||c===82){ return ['大雨','🌧']; }
@@ -83,7 +92,9 @@ html,body{background:#000000;}
         var j=JSON.parse(x.responseText);
         var cur=j.current, d=j.daily;
         var w=wmo(cur.weather_code);
-        document.getElementById('wicon').innerHTML=w[1]+'  '+Math.round(cur.temperature_2m)+'°';
+        /* 图标与温度拆开渲染，图标可独立放大 */
+        document.getElementById('wicon').innerHTML=w[1];
+        document.getElementById('wtemp').innerHTML=Math.round(cur.temperature_2m)+'°';
         document.getElementById('wdesc').innerHTML=w[0]+'　体感 '+Math.round(cur.apparent_temperature)+'°';
         document.getElementById('wextra').innerHTML='湿度 '+cur.relative_humidity_2m+
           '%　风速 '+cur.wind_speed_10m+' km/h　今日 '+Math.round(d.temperature_2m_min[0])+
